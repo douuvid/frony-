@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Vite + React + TS</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+    <script src="https://api.tempo.build/proxy-asset?url=https://storage.googleapis.com/tempo-public-assets/error-handling.js"></script>
+    <script>
+      // Enhanced filter for MetaMask and browser extension errors
+      window.addEventListener(
+        "error",
+        function (e) {
+          if (
+            e.filename &&
+            (e.filename.includes("extension://") ||
+              e.filename.includes("nkbihfbeogaeaoehlefnkodbefgpgknn") ||
+              e.filename.includes("chrome-extension://") ||
+              e.filename.includes("moz-extension://"))
+          ) {
+            e.stopPropagation();
+            e.preventDefault();
+            return false;
+          }
+
+          // Also check error message for MetaMask-related content
+          if (
+            e.message &&
+            (e.message.includes("MetaMask") ||
+              e.message.includes("Failed to connect to MetaMask"))
+          ) {
+            e.stopPropagation();
+            e.preventDefault();
+            return false;
+          }
+        },
+        true,
+      );
+
+      window.addEventListener(
+        "unhandledrejection",
+        function (e) {
+          if (
+            e.reason &&
+            e.reason.message &&
+            (e.reason.message.includes("MetaMask") ||
+              e.reason.message.includes("Failed to connect to MetaMask"))
+          ) {
+            e.stopPropagation();
+            e.preventDefault();
+            return false;
+          }
+        },
+        true,
+      );
+
+      // Override console.error to filter MetaMask errors
+      const originalConsoleError = console.error;
+      console.error = function (...args) {
+        const message = args.join(" ");
+        if (
+          message.includes("MetaMask") ||
+          message.includes("nkbihfbeogaeaoehlefnkodbefgpgknn")
+        ) {
+          return;
+        }
+        originalConsoleError.apply(console, args);
+      };
+    </script>
+  </body>
+</html>
